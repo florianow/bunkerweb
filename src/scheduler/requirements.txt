@@ -158,6 +158,9 @@ certbot-dns-ionos==2024.11.9 \
     --hash=sha256:333be82806ae28a02c979baa8eb0bbc4862ad26549f60685468fadbf1fe3609e \
     --hash=sha256:619aa7965272aef93d080094e0b7b79da0598d89567511cb683d44db6fa8c803
     # via -r requirements.in
+certbot-dns-ionos-cloud==1.0.0 \
+    --hash=sha256:9c7266d86638431e02fcb301fa7cb0ef219521b0923dbc2264c1a78a2b45760b
+    # via -r requirements.in
 certbot-dns-linode==5.4.0 \
     --hash=sha256:61197ffe075f81cff3f68cffae3851fed17f8bf7479b81229a1dc5d0ec234417 \
     --hash=sha256:c2a7c29dbe01f1d50ab9efa409ffc3e62c396499c1b18ecd72db569dc8aa621e

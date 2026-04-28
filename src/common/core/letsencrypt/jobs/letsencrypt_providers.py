@@ -444,6 +444,29 @@ class IonosProvider(Provider):
         return ["-a", "dns-ionos", "--rsa-key-size", "4096"]
 
 
+class IonosCloudProvider(Provider):
+    """IONOS Cloud DNS provider.
+
+    This provider supports IONOS Cloud DNS service (dns.de-fra.ionos.com)
+    which uses Bearer token authentication. This is different from the
+    IONOS Hosting DNS service (api.hosting.ionos.com) which uses prefix/secret
+    and is supported by the IonosProvider class.
+    """
+
+    dns_ionos_token: str
+
+    _validate_aliases = alias_model_validator(
+        {
+            "dns_ionos_token": ("dns_ionos_token", "ionos_token", "token"),
+        }
+    )
+
+    @staticmethod
+    def get_extra_args() -> dict:
+        """Return additional arguments for the provider."""
+        return ["-a", "dns-ionos", "--rsa-key-size", "4096"]
+
+
 class LinodeProvider(Provider):
     """Linode DNS provider."""
 
