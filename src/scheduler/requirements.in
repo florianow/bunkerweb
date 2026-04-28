@@ -28,7 +28,8 @@ certbot-dns-godaddy==2.8.0
 certbot-dns-hetzner==3.0.0
 certbot-dns-infomaniak==0.2.4
 certbot-dns-ionos==2024.11.9
-certbot-dns-ionos-cloud==1.0.0
+# Note: certbot-dns-ionos-cloud is NOT installed because it conflicts with certbot-dns-ionos
+# (both register as 'dns-ionos' entry point). The ionoscloud provider uses manual hooks instead.
 certbot-dns-njalla==2.0.2
 certbot-dns-pdns==0.1.1
 certbot-dns-scaleway==0.0.7

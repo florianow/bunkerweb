@@ -755,10 +755,6 @@ def certbot_new(
         # * Adding DNS challenge hooks
         command.append("--preferred-challenges=dns")
 
-        # * Adding the propagation time to the command
-        if config["dns_propagation"] != DNS_PROPAGATION_DEFAULT:
-            command.extend([f"--dns-{config['authenticator']}-propagation-seconds", str(config["dns_propagation"])])
-
         # * Caching the credentials file if not already done
         credentials = config["provider"].get_formatted_credentials()
         credentials_file = f"credentials_{bytes_hash(credentials, algorithm='sha256')[:12]}.{config['provider'].get_file_type()}"
@@ -767,11 +763,37 @@ def certbot_new(
             JOB.cache_file(credentials_file, credentials)
         credentials_path.chmod(0o600)  # Set permissions to read/write for owner only
 
-        # * Adding the credentials to the command
-        if config["authenticator"] == "route53":
-            cmd_env["AWS_CONFIG_FILE"] = credentials_path.as_posix()
+        # Check if the provider uses manual hooks (e.g., ionoscloud)
+        if config["provider"].uses_manual_hooks():
+            # * Provider uses manual hooks for DNS challenge
+            auth_hook = JOBS_PATH.joinpath(f"certbot-dns-{config['authenticator']}-auth.py")
+            cleanup_hook = JOBS_PATH.joinpath(f"certbot-dns-{config['authenticator']}-cleanup.py")
+
+            if not auth_hook.is_file() or not cleanup_hook.is_file():
+                LOGGER.error(f"Manual hook scripts not found for {config['authenticator']}: {auth_hook}, {cleanup_hook}")
+                return 1
+
+            command.extend(
+                [
+                    "--manual",
+                    "--manual-auth-hook",
+                    auth_hook.as_posix(),
+                    "--manual-cleanup-hook",
+                    cleanup_hook.as_posix(),
+                ]
+            )
+            # Pass credentials file path to hooks via environment
+            cmd_env["IONOS_CLOUD_DNS_CREDENTIALS_FILE"] = credentials_path.as_posix()
         else:
-            command.extend([f"--dns-{config['authenticator']}-credentials", credentials_path.as_posix()])
+            # * Adding the propagation time to the command (only for plugin-based providers)
+            if config["dns_propagation"] != DNS_PROPAGATION_DEFAULT:
+                command.extend([f"--dns-{config['authenticator']}-propagation-seconds", str(config["dns_propagation"])])
+
+            # * Adding the credentials to the command
+            if config["authenticator"] == "route53":
+                cmd_env["AWS_CONFIG_FILE"] = credentials_path.as_posix()
+            else:
+                command.extend([f"--dns-{config['authenticator']}-credentials", credentials_path.as_posix()])
 
         command.extend(config["provider"].get_extra_args())
     else:

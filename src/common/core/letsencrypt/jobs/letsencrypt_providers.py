@@ -48,6 +48,16 @@ class Provider(BaseModel):
         """Return additional arguments for the provider."""
         return []
 
+    @staticmethod
+    def uses_manual_hooks() -> bool:
+        """Indicate if this provider uses manual hooks instead of a certbot plugin.
+
+        Providers that return True must have corresponding auth and cleanup
+        hook scripts named certbot-dns-{provider}-auth.py and
+        certbot-dns-{provider}-cleanup.py in the jobs directory.
+        """
+        return False
+
     @classmethod
     def _redact_field_value(cls, field_name: str, value: Any) -> Any:
         if value in ("", None):
@@ -451,6 +461,11 @@ class IonosCloudProvider(Provider):
     which uses Bearer token authentication. This is different from the
     IONOS Hosting DNS service (api.hosting.ionos.com) which uses prefix/secret
     and is supported by the IonosProvider class.
+
+    This provider uses manual hooks (certbot-dns-ionoscloud-auth.py and
+    certbot-dns-ionoscloud-cleanup.py) instead of a certbot plugin because
+    the certbot-dns-ionos-cloud plugin conflicts with certbot-dns-ionos
+    (both register as 'dns-ionos' entry point).
     """
 
     dns_ionos_token: str
@@ -462,9 +477,18 @@ class IonosCloudProvider(Provider):
     )
 
     @staticmethod
-    def get_extra_args() -> dict:
-        """Return additional arguments for the provider."""
-        return ["-a", "dns-ionos", "--rsa-key-size", "4096"]
+    def uses_manual_hooks() -> bool:
+        """Indicate that this provider uses manual hooks instead of a certbot plugin."""
+        return True
+
+    @staticmethod
+    def get_extra_args() -> List[str]:
+        """Return additional arguments for the provider.
+
+        This provider uses manual hooks, so the actual hook paths are added
+        in certbot-new.py based on uses_manual_hooks() returning True.
+        """
+        return ["--rsa-key-size", "4096"]
 
 
 class LinodeProvider(Provider):
